@@ -512,6 +512,27 @@ function makeLayer(it){
   } else {
     media = document.createElement('video');
     media.src = it.url; media.playsInline = true; media.muted = !$('sound').checked;
+    if ($('fit').value==='contain'){
+      // latar blur untuk video: gambar frame video ke kanvas kecil, lalu diburamkan lewat CSS
+      const cv = document.createElement('canvas');
+      cv.className = 'bgblur';
+      cv.width = 96; cv.height = 54;
+      const ctx = cv.getContext('2d');
+      w.append(cv);
+      media.addEventListener('loadedmetadata', () => {
+        if (media.videoWidth && media.videoHeight){ cv.height = Math.max(8, Math.round(96 * media.videoHeight / media.videoWidth)); }
+      });
+      let last = 0;
+      const draw = (ts) => {
+        if (!w.isConnected) return;
+        if (ts - last > 60 && media.readyState >= 2){
+          last = ts;
+          try{ ctx.drawImage(media, 0, 0, cv.width, cv.height); }catch(e){}
+        }
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    }
   }
   media.className='media';
   w.append(media);
