@@ -61,7 +61,7 @@
   .fit-cover .media{object-fit:cover}
   .bgblur{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(45px) brightness(.55) saturate(1.2)}
 
-  #bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#38bdf8,#a78bfa);z-index:6;display:none}
+  #bar{display:none !important}
   #caption{position:fixed;left:24px;bottom:24px;max-width:80vw;padding:10px 18px;border-radius:12px;
     font-size:clamp(14px,1.8vw,26px);background:#000a;backdrop-filter:blur(8px);display:none;z-index:5;text-shadow:0 1px 3px #000}
   #hud{position:fixed;top:14px;right:14px;display:none;align-items:center;gap:6px;z-index:7;transition:opacity .4s}
@@ -709,7 +709,7 @@ async function tryPresetPlay(){
   });
   if (!items.length) return false;
   start({noFs:true});
-  toast('Klik layar untuk layar penuh');
+  if (window.innerHeight < screen.height - 5) toast('Klik layar untuk layar penuh');
   armFullscreenOnClick();
   return true;
 }
@@ -720,7 +720,7 @@ async function init(){
   refreshCount();
   if (items.length && location.hash !== '#admin'){
     start({noFs:true});                       // langsung tampil slideshow
-    toast('Klik layar = layar penuh  ·  Esc = menu upload');
+    if (window.innerHeight < screen.height - 5) toast('Klik layar = layar penuh  ·  Esc = menu upload');
     armFullscreenOnClick();
   } else {
     $('setup').style.display='flex';          // belum ada media -> tampilkan menu upload
