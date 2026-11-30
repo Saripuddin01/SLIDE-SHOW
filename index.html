@@ -87,7 +87,7 @@
       <button id="btnUrls">+ Tambah Link</button>
       <button id="btnClear">Kosongkan Semua</button>
     </div>
-    <div class="hint">Mendukung link langsung (.jpg .png .mp4 .webm), Google Drive (berbagi: siapa saja dengan link), Dropbox, dan GitHub. Awali dengan <b>video:</b> jika link video tidak berakhiran .mp4.</div>
+    <div class="hint">Mendukung link langsung (.jpg .png .mp4 .webm), Google Drive, Dropbox, dan GitHub. <b>Google Drive:</b> klik kanan file → Bagikan → ubah ke <b>"Siapa saja yang memiliki link"</b>, lalu tempel link <u>per file</u> (link folder tidak bisa). Video Drive wajib diawali <b>video:</b>. Awali dengan <b>video:</b> jika link video tidak berakhiran .mp4.</div>
     <div class="count" id="count" style="margin-top:10px"></div>
 
     <h2>3. Pengaturan</h2>
@@ -230,12 +230,31 @@ function addFiles(list){
   }
   refreshCount();
 }
+function driveId(u){
+  const m = u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([^&#]+)/)
+         || u.match(/drive\.usercontent\.google\.com\/[^?]*\?(?:[^#]*&)?id=([^&#]+)/) || u.match(/lh3\.googleusercontent\.com\/d\/([^\/?#=]+)/);
+  return m ? m[1] : null;
+}
+function driveUrls(id, type){
+  return type==='video'
+    ? ['https://drive.usercontent.google.com/download?id='+id+'&export=download&confirm=t', 'https://drive.google.com/uc?export=download&id='+id]
+    : ['https://lh3.googleusercontent.com/d/'+id+'=w2560', 'https://drive.google.com/thumbnail?id='+id+'&sz=w2560', 'https://drive.google.com/uc?export=view&id='+id];
+}
+let driveCount = 0;
 function addUrls(text){
   text.split(/\s+/).filter(Boolean).forEach(line=>{
     let force = null;
     if (/^video:/i.test(line)){ force='video'; line=line.slice(6); }
     else if (/^image:/i.test(line)){ force='image'; line=line.slice(6); }
     if (!/^https?:\/\//i.test(line)) return;
+    if (/drive\.google\.com\/drive\/(u\/\d+\/)?folders/.test(line)){ toast('Link FOLDER Drive tidak didukung. Pakai link per file.'); return; }
+    const gid = driveId(line);
+    if (gid){
+      const type = force || 'image';
+      const u = driveUrls(gid, type);
+      items.push({url:u[0], alts:u.slice(1), type, name:'Drive '+(type==='video'?'video':'foto')+' '+(++driveCount), remote:true, raw:(force?force+':':'')+line});
+      return;
+    }
     const url = normUrl(line);
     items.push({url, type: force || guessType(url), name: nameOf(url), remote:true, raw:(force?force+':':'')+line});
   });
@@ -326,7 +345,7 @@ async function exportHtml(){
     for (const it of items){
       n++;
       msg.textContent = `Memproses ${n} / ${items.length}: ${it.name}`;
-      if (it.remote) entries.push({url: it.url, type: it.type, name: it.name});
+      if (it.remote) entries.push({url: it.url, alts: it.alts || [], type: it.type, name: it.name});
       else entries.push({url: await readAsDataURL(it.file), type: it.type, name: it.name});
     }
     msg.textContent = 'Menyusun file...';
@@ -401,9 +420,12 @@ function makeLayer(it){
   const w = document.createElement('div'); w.className='layer';
   let media;
   if (it.type==='image'){
-    if ($('fit').value==='contain'){ const bg = new Image(); bg.src = it.url; bg.className='bgblur'; w.append(bg); }
+    let bg = null;
+    if ($('fit').value==='contain'){ bg = new Image(); bg.src = it.url; bg.className='bgblur'; w.append(bg); }
     media = new Image(); media.src = it.url;
-    media.onerror = () => { if(running && !paused && w.isConnected && w===$('stage').lastElementChild){ clearTimeout(timer); timer=setTimeout(next,800); } };
+    media.onerror = () => {
+      if (it.alts && it.alts.length){ const nu = it.alts.shift(); it.url = nu; media.src = nu; if (bg) bg.src = nu; return; }
+      if(running && !paused && w.isConnected && w===$('stage').lastElementChild){ clearTimeout(timer); timer=setTimeout(next,800); } };
   } else {
     media = document.createElement('video');
     media.src = it.url; media.playsInline = true; media.muted = !$('sound').checked;
@@ -457,7 +479,10 @@ function show(i, dir){
     timer = setTimeout(next, ms);
   } else {
     media.onended = () => { if(!paused) next(); };
-    media.onerror = () => { if(!paused) timer = setTimeout(next, 800); };
+    media.onerror = () => {
+      if (it.alts && it.alts.length){ const nu = it.alts.shift(); it.url = nu; media.src = nu; media.play().catch(()=>{}); return; }
+      if(!paused) timer = setTimeout(next, 800);
+    };
     media.ontimeupdate = () => { if(media.duration) $('bar').style.width = (media.currentTime/media.duration*100)+'%'; };
     media.play().catch(()=>{ media.muted = true; media.play().catch(()=>{}); });
   }
@@ -573,7 +598,7 @@ async function autoPlay(){
   items = [];
   data.items.forEach(e=>{
     if (typeof e === 'string') addUrls(e);
-    else if (e && e.url) items.push({url:e.url, type:e.type||guessType(e.url), name:e.name||nameOf(e.url), remote:true, raw:null});
+    else if (e && e.url) items.push({url:e.url, alts:(e.alts||[]).slice(), type:e.type||guessType(e.url), name:e.name||nameOf(e.url), remote:true, raw:null});
   });
   if (!items.length) return;
   start({noFs:true});
