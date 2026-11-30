@@ -8,14 +8,15 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#000;color:#fff;font-family:system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
 
-  /* ---------- Setup ---------- */
-  #setup{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;
+  /* ---------- Menu upload / pengaturan ---------- */
+  #setup{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;
     background:radial-gradient(1200px 600px at 20% 0%,#1e3a8a 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#6d28d9 0%,transparent 55%),#0b1020;
     padding:16px;z-index:10;overflow:auto}
-  .card{width:100%;max-width:580px;background:#111a2fcc;backdrop-filter:blur(14px);border:1px solid #ffffff18;border-radius:20px;padding:26px;box-shadow:0 20px 60px #000a;margin:auto}
+  .card{width:100%;max-width:600px;background:#111a2fcc;backdrop-filter:blur(14px);border:1px solid #ffffff18;border-radius:20px;padding:26px;box-shadow:0 20px 60px #000a;margin:auto}
   h1{font-size:24px;margin-bottom:4px}
   h2{font-size:15px;margin:18px 0 8px;color:#cfe3ff}
-  p.sub{color:#9fb0cc;font-size:14px;margin-bottom:18px}
+  p.sub{color:#9fb0cc;font-size:14px;margin-bottom:14px;line-height:1.5}
+  .notice{background:#0b2a1f;border:1px solid #1f6f56;color:#bbf7d0;border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:14px;line-height:1.5}
   .drop{border:2px dashed #475a7e;border-radius:14px;padding:22px;text-align:center;cursor:pointer;margin-bottom:12px;transition:.2s;color:#c7d4ee}
   .drop:hover,.drop.over{border-color:#38bdf8;background:#0ea5e91f}
   .btns{display:flex;gap:8px;margin-bottom:12px}
@@ -23,13 +24,19 @@
   button:hover{background:#3a4c72}
   button.primary{background:linear-gradient(135deg,#0ea5e9,#7c3aed);font-weight:700;width:100%;padding:15px;font-size:17px;margin-top:8px}
   button.primary:hover{filter:brightness(1.15)}
-  button.link{background:linear-gradient(135deg,#059669,#0ea5e9);font-weight:700;width:100%;padding:13px;font-size:15px;margin-top:8px}
+  button.link{background:linear-gradient(135deg,#059669,#0ea5e9);font-weight:700;width:100%;padding:12px;font-size:14px;margin-top:8px}
   button.link:hover{filter:brightness(1.15)}
   button:disabled{opacity:.4;cursor:not-allowed;filter:none}
   .btns button{flex:1}
-  .count{font-size:14px;color:#7dd3fc;margin-bottom:12px;min-height:20px}
+  .count{font-size:14px;color:#7dd3fc;margin:10px 0 8px;min-height:20px}
+  #lib{max-height:210px;overflow:auto;border:1px solid #2a3856;border-radius:12px;display:none}
+  .li{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #1d2943;font-size:13px}
+  .li:last-child{border-bottom:0}
+  .li .th{width:42px;height:32px;border-radius:6px;object-fit:cover;background:#0b1326;display:flex;align-items:center;justify-content:center;flex:none;font-size:16px}
+  .li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .li button{padding:4px 9px;background:#4b1d2a}
   textarea,input[type=text]{width:100%;background:#0b1326;color:#e6eefc;border:1px solid #33456b;border-radius:10px;padding:10px;font:13px ui-monospace,Consolas,monospace}
-  textarea{height:84px;resize:vertical}
+  textarea{height:70px;resize:vertical}
   .hint{font-size:12px;color:#8ea0c0;margin-top:6px;line-height:1.5}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
   .field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#b6c4de}
@@ -40,12 +47,14 @@
   .checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:12px 0 4px}
   label.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;padding:3px 0}
   .keys{margin-top:14px;font-size:12px;color:#8ea0c0;text-align:center}
+  details{margin-top:16px;border-top:1px solid #2a3856;padding-top:10px}
+  summary{cursor:pointer;color:#cfe3ff;font-size:14px;padding:4px 0}
   #linkBox{display:none;margin-top:12px;background:#0b1326;border:1px solid #1f6f56;border-radius:12px;padding:12px}
   #linkBox .r{display:flex;gap:8px;margin-top:8px}
   #linkBox .r button{flex:1}
   #linkWarn{font-size:12px;color:#fbbf24;margin-top:8px;line-height:1.5}
 
-  /* ---------- Stage ---------- */
+  /* ---------- Layar slideshow ---------- */
   #stage{position:fixed;inset:0;background:#000;display:none;overflow:hidden}
   .layer{position:absolute;inset:0;overflow:hidden;background:#000;will-change:transform,opacity,clip-path}
   .media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;will-change:transform}
@@ -62,7 +71,7 @@
   .idle #hud,.idle #caption{opacity:0}
   .idle{cursor:none}
   .playmode #hExit{display:none}
-  #toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000c;padding:14px 24px;border-radius:14px;font-size:24px;display:none;z-index:8;text-align:center}
+  #toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000c;padding:14px 24px;border-radius:14px;font-size:22px;display:none;z-index:20;text-align:center;max-width:90vw;line-height:1.4}
 </style>
 </head>
 <body>
@@ -70,27 +79,23 @@
 <div id="setup">
   <div class="card">
     <h1>🖼️ Slideshow Foto &amp; Video</h1>
-    <p class="sub">Pilih foto/video, atur efek, lalu tampilkan. Bisa juga dibuat <b>link khusus</b> yang langsung memutar slideshow saat diklik.</p>
+    <p class="sub">Ini menu upload. Foto dan video yang Anda tambahkan <b>tersimpan otomatis di browser ini</b>. Mulai sekarang, setiap halaman ini dibuka, slideshow <b>langsung tampil</b>. Tekan <b>Esc</b> kapan saja untuk kembali ke menu ini.</p>
+    <div class="notice" id="savedNote">💾 Tersimpan di browser/perangkat ini. Di perangkat lain, upload ulang atau gunakan opsi berbagi di bagian bawah.</div>
 
-    <h2>1. Tambah dari komputer</h2>
+    <h2>1. Tambah foto &amp; video</h2>
     <div class="drop" id="drop">📂 Klik atau seret file foto/video ke sini</div>
     <div class="btns">
       <button id="btnFiles">+ Pilih File</button>
       <button id="btnFolder">+ Pilih Folder</button>
+      <button id="btnClear">Hapus Semua</button>
     </div>
     <input type="file" id="inFiles" accept="image/*,video/*" multiple hidden>
     <input type="file" id="inFolder" webkitdirectory multiple hidden>
 
-    <h2>2. Atau tambah dari link (agar bisa dibagikan)</h2>
-    <textarea id="urls" placeholder="Tempel link foto/video, satu baris satu link&#10;https://contoh.com/foto1.jpg&#10;https://contoh.com/video1.mp4&#10;video:https://drive.google.com/file/d/XXXX/view"></textarea>
-    <div class="btns" style="margin-top:8px">
-      <button id="btnUrls">+ Tambah Link</button>
-      <button id="btnClear">Kosongkan Semua</button>
-    </div>
-    <div class="hint">Mendukung link langsung (.jpg .png .mp4 .webm), Google Drive, Dropbox, dan GitHub. <b>Google Drive:</b> klik kanan file → Bagikan → ubah ke <b>"Siapa saja yang memiliki link"</b>, lalu tempel link <u>per file</u> (link folder tidak bisa). Video Drive wajib diawali <b>video:</b>. Awali dengan <b>video:</b> jika link video tidak berakhiran .mp4.</div>
-    <div class="count" id="count" style="margin-top:10px"></div>
+    <div class="count" id="count"></div>
+    <div id="lib"></div>
 
-    <h2>3. Pengaturan</h2>
+    <h2>2. Pengaturan</h2>
     <div class="grid">
       <div class="field full">
         <span>Efek slide</span>
@@ -130,8 +135,8 @@
       <div class="field">
         <span>Urutan</span>
         <select id="order">
+          <option value="added">Sesuai urutan upload</option>
           <option value="name">Sesuai nama file</option>
-          <option value="added">Sesuai urutan masuk daftar</option>
           <option value="shuffle">Acak</option>
         </select>
       </div>
@@ -144,21 +149,30 @@
       <label class="chk"><input type="checkbox" id="cap"> Tampilkan nama file</label>
     </div>
 
-    <button class="primary" id="start" disabled>▶ Mulai Slideshow</button>
-    <button class="link" id="btnExport" disabled style="background:linear-gradient(135deg,#f59e0b,#ef4444)">📦 Unduh Slideshow Siap Tayang (foto &amp; video ikut di dalam file)</button>
-    <div class="hint" id="exportMsg" style="margin-top:6px"></div>
-    <button class="link" id="btnMakeLink" disabled>🔗 Buat Link dari Link Online (langsung tayang)</button>
+    <button class="primary" id="start" disabled>▶ Tampilkan Slideshow (layar penuh)</button>
 
-    <div id="linkBox">
-      <input type="text" id="linkOut" readonly>
-      <div class="r">
-        <button id="btnCopy">📋 Salin Link</button>
-        <button id="btnOpen">▶ Buka Link</button>
+    <details>
+      <summary>Opsi berbagi &amp; tambah dari link online</summary>
+      <h2>Tambah dari link online</h2>
+      <textarea id="urls" placeholder="Tempel link foto/video, satu baris satu link&#10;https://contoh.com/foto1.jpg&#10;video:https://contoh.com/video1.mp4"></textarea>
+      <div class="btns" style="margin-top:8px"><button id="btnUrls">+ Tambah Link</button></div>
+      <div class="hint">Mendukung link langsung (.jpg .png .mp4 .webm), Google Drive, Dropbox, dan GitHub. <b>Google Drive:</b> berbagi file ke <b>"Siapa saja yang memiliki link"</b>, tempel link <u>per file</u> (bukan folder). Video wajib diawali <b>video:</b>.</div>
+
+      <h2>Bagikan ke perangkat lain</h2>
+      <button class="link" id="btnExport" disabled style="background:linear-gradient(135deg,#f59e0b,#ef4444)">📦 Unduh Slideshow Siap Tayang (media ikut di dalam file)</button>
+      <div class="hint" id="exportMsg"></div>
+      <button class="link" id="btnMakeLink" disabled>🔗 Buat Link dari Link Online</button>
+      <div id="linkBox">
+        <input type="text" id="linkOut" readonly>
+        <div class="r">
+          <button id="btnCopy">📋 Salin Link</button>
+          <button id="btnOpen">▶ Buka Link</button>
+        </div>
+        <div id="linkWarn"></div>
       </div>
-      <div id="linkWarn"></div>
-    </div>
+    </details>
 
-    <p class="keys">Spasi: jeda · ← →: pindah · F: layar penuh · E: ganti efek · Esc: keluar</p>
+    <p class="keys">Spasi: jeda · ← →: pindah · F: layar penuh · E: ganti efek · Esc: kembali ke menu ini</p>
   </div>
 </div>
 
@@ -172,27 +186,52 @@
   <button id="hPause" title="Jeda">⏸</button>
   <button id="hNext" title="Berikutnya">⏭</button>
   <button id="hFull" title="Layar penuh">⛶</button>
-  <button id="hExit" title="Keluar">✕</button>
+  <button id="hExit" title="Menu upload (Esc)">⚙</button>
 </div>
 
 <script>
-/* ================================================================
-   PLAYLIST BAWAAN (opsional)
-   Isi daftar link di bawah jika ingin file ini langsung memutar
-   slideshow saat dibuka (tanpa perlu memilih apa pun).
-   Contoh:  items: ["https://situs.com/a.jpg", "video:https://situs.com/b.mp4"]
-   ================================================================ */
 /*PRESET_START*/const PRESET = {
   items: [],
-  settings: {}   // contoh: {fx:"random", dur:"6", loop:true}
+  settings: {}
 };/*PRESET_END*/
 
 const $ = id => document.getElementById(id);
 let items = [], order = [], pos = 0;
 let timer = null, remaining = 0, t0 = 0;
 let paused = false, running = false, idleT = null, barAnim = null, lastFx = '';
+let keepOnFsExit = false;
 
-/* ---------- Pengaturan ---------- */
+/* ================= Penyimpanan di browser (IndexedDB) ================= */
+let dbp = null;
+function dbOpen(){
+  if (dbp) return dbp;
+  dbp = new Promise((res,rej)=>{
+    try{
+      const r = indexedDB.open('slideshow-db',1);
+      r.onupgradeneeded = () => r.result.createObjectStore('media',{keyPath:'id',autoIncrement:true});
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    }catch(e){ rej(e); }
+  });
+  return dbp;
+}
+async function dbTx(mode, fn){
+  const db = await dbOpen();
+  return new Promise((res,rej)=>{
+    const tx = db.transaction('media',mode);
+    const st = tx.objectStore('media');
+    const rq = fn(st);
+    tx.oncomplete = () => res(rq ? rq.result : undefined);
+    tx.onerror = tx.onabort = () => rej(tx.error);
+  });
+}
+const dbAdd   = rec => dbTx('readwrite', st => st.add(rec)).catch(()=>null);
+const dbDel   = id  => dbTx('readwrite', st => st.delete(id)).catch(()=>null);
+const dbClear = ()  => dbTx('readwrite', st => st.clear()).catch(()=>null);
+const dbAll   = ()  => dbTx('readonly',  st => st.getAll()).catch(()=>[]);
+try{ if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+
+/* ================= Pengaturan ================= */
 const SETTING_IDS = ['fx','dur','spd','fit','order','kb','loop','sound','cap'];
 function getSettings(){
   const o={}; SETTING_IDS.forEach(id=>{const e=$(id); o[id]=e.type==='checkbox'?e.checked:e.value;}); return o;
@@ -209,26 +248,16 @@ $('dur').oninput = e => { $('durLabel').textContent = e.target.value; saveSettin
 $('spd').oninput = e => { $('spdLabel').textContent = (e.target.value/10).toFixed(1); saveSettings(); };
 loadSettings();
 
-/* ---------- Daftar media ---------- */
+/* ================= Daftar media ================= */
 function normUrl(u){
-  let m = u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([^&#]+)/);
-  if (m) return 'https://drive.google.com/uc?export=view&id=' + m[1];
   if (/dropbox\.com/.test(u)) return u.replace(/[?&]dl=0/,'').replace(/[?&]raw=1/,'') + (u.includes('?')?'&':'?') + 'raw=1';
-  m = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/);
+  const m = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/);
   if (m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
   return u;
 }
 function guessType(u){ return /\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(u) ? 'video' : 'image'; }
 function nameOf(u){
   try{ const p = new URL(u); const q = p.searchParams.get('id'); const last = decodeURIComponent(p.pathname.split('/').filter(Boolean).pop()||''); return last || q || u; }catch(e){ return u; }
-}
-function addFiles(list){
-  for (const f of list){
-    const type = f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : null;
-    if (!type) continue;
-    items.push({url: URL.createObjectURL(f), type, name: f.name, remote:false, raw:null, file:f});
-  }
-  refreshCount();
 }
 function driveId(u){
   const m = u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([^&#]+)/)
@@ -241,46 +270,99 @@ function driveUrls(id, type){
     : ['https://lh3.googleusercontent.com/d/'+id+'=w2560', 'https://drive.google.com/thumbnail?id='+id+'&sz=w2560', 'https://drive.google.com/uc?export=view&id='+id];
 }
 let driveCount = 0;
-function addUrls(text){
+
+async function addFiles(list){
+  for (const f of list){
+    const type = f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : null;
+    if (!type) continue;
+    const it = {id:null, url: URL.createObjectURL(f), type, name: f.name, remote:false, raw:null, file:f};
+    items.push(it);
+    refreshCount();
+    it.id = await dbAdd({name:f.name, type, blob:f});
+  }
+  refreshCount();
+}
+
+function addUrls(text, persist=true){
   text.split(/\s+/).filter(Boolean).forEach(line=>{
     let force = null;
     if (/^video:/i.test(line)){ force='video'; line=line.slice(6); }
     else if (/^image:/i.test(line)){ force='image'; line=line.slice(6); }
     if (!/^https?:\/\//i.test(line)) return;
     if (/drive\.google\.com\/drive\/(u\/\d+\/)?folders/.test(line)){ toast('Link FOLDER Drive tidak didukung. Pakai link per file.'); return; }
+    let it;
     const gid = driveId(line);
     if (gid){
       const type = force || 'image';
       const u = driveUrls(gid, type);
-      items.push({url:u[0], alts:u.slice(1), type, name:'Drive '+(type==='video'?'video':'foto')+' '+(++driveCount), remote:true, raw:(force?force+':':'')+line});
-      return;
+      it = {id:null, url:u[0], alts:u.slice(1), type, name:'Drive '+(type==='video'?'video':'foto')+' '+(++driveCount), remote:true, raw:(force?force+':':'')+line};
+    } else {
+      const url = normUrl(line);
+      it = {id:null, url, type: force || guessType(url), name: nameOf(url), remote:true, raw:(force?force+':':'')+line};
     }
-    const url = normUrl(line);
-    items.push({url, type: force || guessType(url), name: nameOf(url), remote:true, raw:(force?force+':':'')+line});
+    items.push(it);
+    if (persist) dbAdd({name:it.name, type:it.type, url:it.url, alts:it.alts||[], raw:it.raw, remote:true}).then(id=>it.id=id);
   });
   refreshCount();
 }
+
+async function loadFromDb(){
+  const recs = await dbAll();
+  recs.sort((a,b)=>a.id-b.id);
+  for (const r of recs){
+    if (r.blob) items.push({id:r.id, url:URL.createObjectURL(r.blob), type:r.type, name:r.name, remote:false, raw:null, file:r.blob});
+    else items.push({id:r.id, url:r.url, alts:(r.alts||[]).slice(), type:r.type, name:r.name, remote:true, raw:r.raw});
+  }
+}
+
+function removeItem(idx){
+  const it = items[idx]; if(!it) return;
+  if (!it.remote) URL.revokeObjectURL(it.url);
+  if (it.id!=null) dbDel(it.id);
+  items.splice(idx,1);
+  refreshCount();
+}
+
 function refreshCount(){
   const im = items.filter(i=>i.type==='image').length, vi = items.length - im;
-  const rem = items.filter(i=>i.remote).length;
-  $('count').textContent = items.length ? `${im} foto, ${vi} video siap diputar (${rem} dari link, ${items.length-rem} dari komputer)` : '';
+  $('count').textContent = items.length ? `${im} foto, ${vi} video tersimpan` : 'Belum ada foto/video. Tambahkan di atas.';
   $('start').disabled = !items.length;
   $('btnMakeLink').disabled = !items.length;
   $('btnExport').disabled = !items.length;
   $('linkBox').style.display='none';
+  renderLib();
 }
+function renderLib(){
+  const lib = $('lib');
+  lib.innerHTML = '';
+  lib.style.display = items.length ? 'block' : 'none';
+  items.forEach((it,idx)=>{
+    const row = document.createElement('div'); row.className='li';
+    let th;
+    if (it.type==='image'){ th = new Image(); th.src = it.url; th.className='th'; th.loading='lazy'; th.onerror=()=>{th.style.visibility='hidden'}; }
+    else { th = document.createElement('div'); th.className='th'; th.textContent='🎞'; }
+    const nm = document.createElement('span'); nm.className='nm'; nm.textContent = it.name;
+    const bt = document.createElement('button'); bt.textContent='✕'; bt.title='Hapus'; bt.onclick = () => removeItem(idx);
+    row.append(th,nm,bt); lib.append(row);
+  });
+}
+
 $('btnFiles').onclick = () => $('inFiles').click();
 $('btnFolder').onclick = () => $('inFolder').click();
 $('drop').onclick = () => $('inFiles').click();
-$('inFiles').onchange = e => { addFiles(e.target.files); e.target.value=''; };
-$('inFolder').onchange = e => { addFiles(e.target.files); e.target.value=''; };
+$('inFiles').onchange = e => { addFiles([...e.target.files]); e.target.value=''; };
+$('inFolder').onchange = e => { addFiles([...e.target.files]); e.target.value=''; };
 $('btnUrls').onclick = () => { addUrls($('urls').value); $('urls').value=''; };
-$('btnClear').onclick = () => { items.forEach(i=>{ if(!i.remote) URL.revokeObjectURL(i.url); }); items=[]; refreshCount(); };
+$('btnClear').onclick = async () => {
+  if (items.length && !confirm('Hapus semua foto/video dari daftar?')) return;
+  items.forEach(i=>{ if(!i.remote) URL.revokeObjectURL(i.url); });
+  items=[]; await dbClear(); refreshCount();
+};
 ['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over')}));
-$('drop').addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+$('drop').addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
 
-/* ---------- Link slideshow ---------- */
+/* ================= Link slideshow (dari link online) ================= */
 function b64(bytes){ let s=''; for(let i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function unb64(str){ str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='='; const s=atob(str); const a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
 async function pack(obj){
@@ -312,13 +394,12 @@ async function makeLink(){
   const payload = { i: remote.map(i=>i.raw), s: getSettings() };
   const code = await pack(payload);
   const base = location.href.split('#')[0];
-  const link = base + '#play=' + code;
-  $('linkOut').value = link;
+  $('linkOut').value = base + '#play=' + code;
   $('linkBox').style.display='block';
   const local = items.length - remote.length;
   let warn = '';
-  if (local) warn += `⚠ ${local} file dari komputer tidak ikut di link (hanya link online yang bisa dibagikan). Pakai tombol "📦 Unduh Slideshow Siap Tayang" untuk menyertakannya. `;
-  if (location.protocol==='file:') warn += '⚠ File ini dibuka dari komputer, jadi link hanya berfungsi di komputer ini. Unggah slideshow.html ke hosting (Firebase Hosting, Netlify, GitHub Pages) agar link bisa dibuka dari mana saja.';
+  if (local) warn += `⚠ ${local} file dari komputer tidak ikut di link. Pakai tombol "📦 Unduh Slideshow Siap Tayang" untuk menyertakannya. `;
+  if (location.protocol==='file:') warn += '⚠ File ini dibuka dari komputer, jadi link hanya berfungsi di komputer ini. Unggah ke hosting (Firebase Hosting, Netlify, GitHub Pages) agar link bisa dibuka dari mana saja.';
   $('linkWarn').textContent = warn;
 }
 $('btnMakeLink').onclick = makeLink;
@@ -329,7 +410,7 @@ $('btnCopy').onclick = async () => {
 };
 $('btnOpen').onclick = () => { if($('linkOut').value) window.open($('linkOut').value,'_blank'); };
 
-/* ---------- Unduh slideshow siap tayang (media tertanam di file) ---------- */
+/* ================= Unduh slideshow siap tayang (media tertanam) ================= */
 function readAsDataURL(file){
   return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(file); });
 }
@@ -360,15 +441,15 @@ async function exportHtml(){
     a.href = URL.createObjectURL(blob); a.download = 'index.html';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
-    msg.textContent = `✅ Selesai: index.html (${(blob.size/1048576).toFixed(1)} MB). Unggah file ini ke hosting, lalu bagikan link-nya. File ini langsung memutar slideshow saat dibuka.`;
+    msg.textContent = `✅ Selesai: index.html (${(blob.size/1048576).toFixed(1)} MB). Unggah file ini ke hosting lalu bagikan link-nya. File ini langsung memutar slideshow saat dibuka.`;
   }catch(e){
-    msg.textContent = '❌ Gagal membuat file (kemungkinan file terlalu besar). Kurangi jumlah/ukuran video lalu coba lagi.';
+    msg.textContent = '❌ Gagal membuat file (kemungkinan terlalu besar). Kurangi jumlah/ukuran video lalu coba lagi.';
   }
   btn.disabled = !items.length;
 }
 $('btnExport').onclick = exportHtml;
 
-/* ---------- Efek slide ---------- */
+/* ================= Efek slide ================= */
 const EFFECTS = {
   fade:       {in:[{opacity:0},{opacity:1}], out:[{opacity:1},{opacity:0}]},
   slideLeft:  {in:[{transform:'translateX(100%)'},{transform:'none'}], out:[{transform:'none'},{transform:'translateX(-100%)'}]},
@@ -396,10 +477,11 @@ function pickEffect(dir){
   return (dir<0 && OPPOSITE[n]) ? OPPOSITE[n] : n;
 }
 
-/* ---------- Pemutar ---------- */
+/* ================= Pemutar ================= */
 function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; }
 
 function start(opts={}){
+  if (!items.length) return;
   order = items.map((_,i)=>i);
   const mode = $('order').value;
   if (mode==='shuffle') shuffle(order);
@@ -425,7 +507,8 @@ function makeLayer(it){
     media = new Image(); media.src = it.url;
     media.onerror = () => {
       if (it.alts && it.alts.length){ const nu = it.alts.shift(); it.url = nu; media.src = nu; if (bg) bg.src = nu; return; }
-      if(running && !paused && w.isConnected && w===$('stage').lastElementChild){ clearTimeout(timer); timer=setTimeout(next,800); } };
+      if(running && !paused && w.isConnected && w===$('stage').lastElementChild){ clearTimeout(timer); timer=setTimeout(next,800); }
+    };
   } else {
     media = document.createElement('video');
     media.src = it.url; media.playsInline = true; media.muted = !$('sound').checked;
@@ -530,25 +613,36 @@ function togglePause(){
   }
 }
 
+/* Kembali ke menu upload */
 function stop(){
+  if (!running && $('setup').style.display==='flex') return;
   running = false;
   clearTimeout(timer); if (barAnim) barAnim.cancel();
+  $('stage').querySelectorAll('video').forEach(v=>v.pause());
   $('stage').innerHTML='';
   ['stage','bar','hud','caption'].forEach(id=>$(id).style.display='none');
   $('setup').style.display='flex';
   document.body.classList.remove('idle');
-  if (document.fullscreenElement) document.exitFullscreen();
+  if (document.fullscreenElement) { keepOnFsExit = true; document.exitFullscreen().catch(()=>{}); setTimeout(()=>keepOnFsExit=false,500); }
+  refreshCount();
 }
 
 function goFullscreen(){
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(()=>{});
 }
-function toggleFullscreen(){ document.fullscreenElement ? document.exitFullscreen() : goFullscreen(); }
+function toggleFullscreen(){
+  if (document.fullscreenElement){ keepOnFsExit = true; document.exitFullscreen(); setTimeout(()=>keepOnFsExit=false,500); }
+  else goFullscreen();
+}
+/* Esc saat layar penuh -> browser keluar layar penuh -> kembali ke menu upload */
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && running && !keepOnFsExit && !document.body.classList.contains('playmode')) stop();
+});
 
 function toast(t){
   const e=$('toast'); e.textContent=t; e.style.display='block';
-  clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',1200);
+  clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',2600);
 }
 function cycleEffect(){
   const sel=$('fx'); sel.selectedIndex=(sel.selectedIndex+1)%sel.options.length;
@@ -576,41 +670,63 @@ document.addEventListener('keydown', e=>{
   else if (e.key==='ArrowLeft') prev();
   else if (e.key==='f'||e.key==='F') toggleFullscreen();
   else if (e.key==='e'||e.key==='E') cycleEffect();
-  else if (e.key==='Escape' && !document.fullscreenElement && !document.body.classList.contains('playmode')) stop();
+  else if (e.key==='Escape' && !document.body.classList.contains('playmode')) stop();
 });
 
-/* ---------- Mode tayang otomatis (dari link) ---------- */
-async function autoPlay(){
+/* ================= Mulai otomatis ================= */
+function armFullscreenOnClick(){
+  const fsOnce = () => {
+    if (!running) return;
+    goFullscreen();
+    if ($('sound').checked) document.querySelectorAll('video').forEach(v=>{ v.muted=false; });
+    document.removeEventListener('click', fsOnce);
+    document.removeEventListener('keydown', fsOnce);
+  };
+  document.addEventListener('click', fsOnce);
+  document.addEventListener('keydown', fsOnce);
+}
+
+/* Mode link (#play=...) atau playlist bawaan file (PRESET, mis. hasil "Unduh Slideshow Siap Tayang") */
+async function tryPresetPlay(){
   let data = null;
   const h = location.hash;
   try{
     if (h.startsWith('#play=')){
       const d = await unpack(h.slice(6));
       data = { items: d.i || [], settings: d.s || {} };
-    } else if (h === '#play' || (PRESET.items.length && !h)){
+    } else if (PRESET.items.length && h !== '#admin'){
       data = { items: PRESET.items, settings: PRESET.settings };
     }
-  }catch(e){ toast('Link slideshow tidak valid'); return; }
-  if (!data || !data.items.length) return;
+  }catch(e){ $('setup').style.display='flex'; toast('Link slideshow tidak valid'); return true; }
+  if (!data || !data.items.length) return false;
 
   document.body.classList.add('playmode');
   applySettings(data.settings || {});
   items = [];
   data.items.forEach(e=>{
-    if (typeof e === 'string') addUrls(e);
-    else if (e && e.url) items.push({url:e.url, alts:(e.alts||[]).slice(), type:e.type||guessType(e.url), name:e.name||nameOf(e.url), remote:true, raw:null});
+    if (typeof e === 'string') addUrls(e, false);
+    else if (e && e.url) items.push({id:null, url:e.url, alts:(e.alts||[]).slice(), type:e.type||guessType(e.url), name:e.name||nameOf(e.url), remote:true, raw:null});
   });
-  if (!items.length) return;
+  if (!items.length) return false;
   start({noFs:true});
   toast('Klik layar untuk layar penuh');
-  const once = () => {
-    goFullscreen();
-    if ($('sound').checked) document.querySelectorAll('video').forEach(v=>{ v.muted=false; });
-  };
-  document.addEventListener('click', once, {once:true});
-  document.addEventListener('keydown', once, {once:true});
+  armFullscreenOnClick();
+  return true;
 }
-autoPlay();
+
+async function init(){
+  if (await tryPresetPlay()) return;
+  await loadFromDb();
+  refreshCount();
+  if (items.length && location.hash !== '#admin'){
+    start({noFs:true});                       // langsung tampil slideshow
+    toast('Klik layar = layar penuh  ·  Esc = menu upload');
+    armFullscreenOnClick();
+  } else {
+    $('setup').style.display='flex';          // belum ada media -> tampilkan menu upload
+  }
+}
+init();
 </script>
 </body>
 </html>
