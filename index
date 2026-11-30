@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slideshow Foto & Video</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;color:#fff;font-family:system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden}
+
+  /* ---------- Setup ---------- */
+  #setup{position:fixed;inset:0;display:flex;align-items:flex-start;justify-content:center;
+    background:radial-gradient(1200px 600px at 20% 0%,#1e3a8a 0%,transparent 60%),radial-gradient(900px 500px at 100% 100%,#6d28d9 0%,transparent 55%),#0b1020;
+    padding:16px;z-index:10;overflow:auto}
+  .card{width:100%;max-width:580px;background:#111a2fcc;backdrop-filter:blur(14px);border:1px solid #ffffff18;border-radius:20px;padding:26px;box-shadow:0 20px 60px #000a;margin:auto}
+  h1{font-size:24px;margin-bottom:4px}
+  h2{font-size:15px;margin:18px 0 8px;color:#cfe3ff}
+  p.sub{color:#9fb0cc;font-size:14px;margin-bottom:18px}
+  .drop{border:2px dashed #475a7e;border-radius:14px;padding:22px;text-align:center;cursor:pointer;margin-bottom:12px;transition:.2s;color:#c7d4ee}
+  .drop:hover,.drop.over{border-color:#38bdf8;background:#0ea5e91f}
+  .btns{display:flex;gap:8px;margin-bottom:12px}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 14px;cursor:pointer;background:#2a3856;color:#fff;transition:.15s}
+  button:hover{background:#3a4c72}
+  button.primary{background:linear-gradient(135deg,#0ea5e9,#7c3aed);font-weight:700;width:100%;padding:15px;font-size:17px;margin-top:8px}
+  button.primary:hover{filter:brightness(1.15)}
+  button.link{background:linear-gradient(135deg,#059669,#0ea5e9);font-weight:700;width:100%;padding:13px;font-size:15px;margin-top:8px}
+  button.link:hover{filter:brightness(1.15)}
+  button:disabled{opacity:.4;cursor:not-allowed;filter:none}
+  .btns button{flex:1}
+  .count{font-size:14px;color:#7dd3fc;margin-bottom:12px;min-height:20px}
+  textarea,input[type=text]{width:100%;background:#0b1326;color:#e6eefc;border:1px solid #33456b;border-radius:10px;padding:10px;font:13px ui-monospace,Consolas,monospace}
+  textarea{height:84px;resize:vertical}
+  .hint{font-size:12px;color:#8ea0c0;margin-top:6px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+  .field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#b6c4de}
+  .field.full{grid-column:1/-1}
+  .field b{color:#fff}
+  select{background:#2a3856;color:#fff;border:0;border-radius:8px;padding:9px 8px;font:inherit}
+  input[type=range]{width:100%;accent-color:#38bdf8}
+  .checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:12px 0 4px}
+  label.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;padding:3px 0}
+  .keys{margin-top:14px;font-size:12px;color:#8ea0c0;text-align:center}
+  #linkBox{display:none;margin-top:12px;background:#0b1326;border:1px solid #1f6f56;border-radius:12px;padding:12px}
+  #linkBox .r{display:flex;gap:8px;margin-top:8px}
+  #linkBox .r button{flex:1}
+  #linkWarn{font-size:12px;color:#fbbf24;margin-top:8px;line-height:1.5}
+
+  /* ---------- Stage ---------- */
+  #stage{position:fixed;inset:0;background:#000;display:none;overflow:hidden}
+  .layer{position:absolute;inset:0;overflow:hidden;background:#000;will-change:transform,opacity,clip-path}
+  .media{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;will-change:transform}
+  .fit-cover .media{object-fit:cover}
+  .bgblur{position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover;filter:blur(45px) brightness(.55) saturate(1.2)}
+
+  #bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,#38bdf8,#a78bfa);z-index:6;display:none}
+  #caption{position:fixed;left:24px;bottom:24px;max-width:80vw;padding:10px 18px;border-radius:12px;
+    font-size:clamp(14px,1.8vw,26px);background:#000a;backdrop-filter:blur(8px);display:none;z-index:5;text-shadow:0 1px 3px #000}
+  #hud{position:fixed;top:14px;right:14px;display:none;align-items:center;gap:6px;z-index:7;transition:opacity .4s}
+  #hud button{background:#000b;padding:8px 12px;backdrop-filter:blur(6px)}
+  #hud button:hover{background:#000e}
+  #counter{background:#000b;border-radius:10px;padding:8px 12px;font-size:14px;margin-right:4px}
+  .idle #hud,.idle #caption{opacity:0}
+  .idle{cursor:none}
+  .playmode #hExit{display:none}
+  #toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#000c;padding:14px 24px;border-radius:14px;font-size:24px;display:none;z-index:8;text-align:center}
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <div class="card">
+    <h1>🖼️ Slideshow Foto &amp; Video</h1>
+    <p class="sub">Pilih foto/video, atur efek, lalu tampilkan. Bisa juga dibuat <b>link khusus</b> yang langsung memutar slideshow saat diklik.</p>
+
+    <h2>1. Tambah dari komputer</h2>
+    <div class="drop" id="drop">📂 Klik atau seret file foto/video ke sini</div>
+    <div class="btns">
+      <button id="btnFiles">+ Pilih File</button>
+      <button id="btnFolder">+ Pilih Folder</button>
+    </div>
+    <input type="file" id="inFiles" accept="image/*,video/*" multiple hidden>
+    <input type="file" id="inFolder" webkitdirectory multiple hidden>
+
+    <h2>2. Atau tambah dari link (agar bisa dibagikan)</h2>
+    <textarea id="urls" placeholder="Tempel link foto/video, satu baris satu link&#10;https://contoh.com/foto1.jpg&#10;https://contoh.com/video1.mp4&#10;video:https://drive.google.com/file/d/XXXX/view"></textarea>
+    <div class="btns" style="margin-top:8px">
+      <button id="btnUrls">+ Tambah Link</button>
+      <button id="btnClear">Kosongkan Semua</button>
+    </div>
+    <div class="hint">Mendukung link langsung (.jpg .png .mp4 .webm), Google Drive (berbagi: siapa saja dengan link), Dropbox, dan GitHub. Awali dengan <b>video:</b> jika link video tidak berakhiran .mp4.</div>
+    <div class="count" id="count" style="margin-top:10px"></div>
+
+    <h2>3. Pengaturan</h2>
+    <div class="grid">
+      <div class="field full">
+        <span>Efek slide</span>
+        <select id="fx">
+          <option value="random">✨ Acak (campuran semua efek)</option>
+          <option value="fade">Pudar (fade)</option>
+          <option value="slideLeft">Geser ke kiri</option>
+          <option value="slideRight">Geser ke kanan</option>
+          <option value="slideUp">Geser ke atas</option>
+          <option value="slideDown">Geser ke bawah</option>
+          <option value="parallax">Geser parallax</option>
+          <option value="zoomIn">Zoom masuk</option>
+          <option value="zoomOut">Zoom keluar</option>
+          <option value="flip">Putar 3D (flip)</option>
+          <option value="rotate">Putar &amp; zoom</option>
+          <option value="blur">Blur</option>
+          <option value="wipe">Wipe (tirai)</option>
+          <option value="circle">Lingkaran membuka</option>
+          <option value="diagonal">Diagonal</option>
+        </select>
+      </div>
+      <div class="field">
+        <span>Durasi foto: <b id="durLabel">6</b> detik</span>
+        <input type="range" id="dur" min="2" max="60" value="6">
+      </div>
+      <div class="field">
+        <span>Kecepatan efek: <b id="spdLabel">1.2</b> detik</span>
+        <input type="range" id="spd" min="4" max="30" value="12">
+      </div>
+      <div class="field">
+        <span>Tampilan gambar</span>
+        <select id="fit">
+          <option value="contain">Utuh (latar blur)</option>
+          <option value="cover">Penuhi layar (terpotong)</option>
+        </select>
+      </div>
+      <div class="field">
+        <span>Urutan</span>
+        <select id="order">
+          <option value="name">Sesuai nama file</option>
+          <option value="added">Sesuai urutan masuk daftar</option>
+          <option value="shuffle">Acak</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="checks">
+      <label class="chk"><input type="checkbox" id="kb" checked> Gerak perlahan (Ken Burns)</label>
+      <label class="chk"><input type="checkbox" id="loop" checked> Ulangi terus (loop)</label>
+      <label class="chk"><input type="checkbox" id="sound"> Suara video menyala</label>
+      <label class="chk"><input type="checkbox" id="cap"> Tampilkan nama file</label>
+    </div>
+
+    <button class="primary" id="start" disabled>▶ Mulai Slideshow</button>
+    <button class="link" id="btnExport" disabled style="background:linear-gradient(135deg,#f59e0b,#ef4444)">📦 Unduh Slideshow Siap Tayang (foto &amp; video ikut di dalam file)</button>
+    <div class="hint" id="exportMsg" style="margin-top:6px"></div>
+    <button class="link" id="btnMakeLink" disabled>🔗 Buat Link dari Link Online (langsung tayang)</button>
+
+    <div id="linkBox">
+      <input type="text" id="linkOut" readonly>
+      <div class="r">
+        <button id="btnCopy">📋 Salin Link</button>
+        <button id="btnOpen">▶ Buka Link</button>
+      </div>
+      <div id="linkWarn"></div>
+    </div>
+
+    <p class="keys">Spasi: jeda · ← →: pindah · F: layar penuh · E: ganti efek · Esc: keluar</p>
+  </div>
+</div>
+
+<div id="stage"></div>
+<div id="bar"></div>
+<div id="caption"></div>
+<div id="toast"></div>
+<div id="hud">
+  <span id="counter">1 / 1</span>
+  <button id="hPrev" title="Sebelumnya">⏮</button>
+  <button id="hPause" title="Jeda">⏸</button>
+  <button id="hNext" title="Berikutnya">⏭</button>
+  <button id="hFull" title="Layar penuh">⛶</button>
+  <button id="hExit" title="Keluar">✕</button>
+</div>
+
+<script>
+/* ================================================================
+   PLAYLIST BAWAAN (opsional)
+   Isi daftar link di bawah jika ingin file ini langsung memutar
+   slideshow saat dibuka (tanpa perlu memilih apa pun).
+   Contoh:  items: ["https://situs.com/a.jpg", "video:https://situs.com/b.mp4"]
+   ================================================================ */
+/*PRESET_START*/const PRESET = {
+  items: [],
+  settings: {}   // contoh: {fx:"random", dur:"6", loop:true}
+};/*PRESET_END*/
+
+const $ = id => document.getElementById(id);
+let items = [], order = [], pos = 0;
+let timer = null, remaining = 0, t0 = 0;
+let paused = false, running = false, idleT = null, barAnim = null, lastFx = '';
+
+/* ---------- Pengaturan ---------- */
+const SETTING_IDS = ['fx','dur','spd','fit','order','kb','loop','sound','cap'];
+function getSettings(){
+  const o={}; SETTING_IDS.forEach(id=>{const e=$(id); o[id]=e.type==='checkbox'?e.checked:e.value;}); return o;
+}
+function applySettings(o){
+  SETTING_IDS.forEach(id=>{ if(!(id in o))return; const e=$(id); if(e.type==='checkbox')e.checked=!!o[id]; else e.value=o[id]; });
+  $('durLabel').textContent=$('dur').value;
+  $('spdLabel').textContent=($('spd').value/10).toFixed(1);
+}
+function saveSettings(){ try{ localStorage.setItem('slideshow-set',JSON.stringify(getSettings())); }catch(e){} }
+function loadSettings(){ try{ applySettings(JSON.parse(localStorage.getItem('slideshow-set')||'{}')); }catch(e){ applySettings({}); } }
+SETTING_IDS.forEach(id=>$(id).addEventListener('change',saveSettings));
+$('dur').oninput = e => { $('durLabel').textContent = e.target.value; saveSettings(); };
+$('spd').oninput = e => { $('spdLabel').textContent = (e.target.value/10).toFixed(1); saveSettings(); };
+loadSettings();
+
+/* ---------- Daftar media ---------- */
+function normUrl(u){
+  let m = u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([^&#]+)/);
+  if (m) return 'https://drive.google.com/uc?export=view&id=' + m[1];
+  if (/dropbox\.com/.test(u)) return u.replace(/[?&]dl=0/,'').replace(/[?&]raw=1/,'') + (u.includes('?')?'&':'?') + 'raw=1';
+  m = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/);
+  if (m) return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
+  return u;
+}
+function guessType(u){ return /\.(mp4|webm|mov|m4v|ogv|ogg)(\?|#|$)/i.test(u) ? 'video' : 'image'; }
+function nameOf(u){
+  try{ const p = new URL(u); const q = p.searchParams.get('id'); const last = decodeURIComponent(p.pathname.split('/').filter(Boolean).pop()||''); return last || q || u; }catch(e){ return u; }
+}
+function addFiles(list){
+  for (const f of list){
+    const type = f.type.startsWith('image/') ? 'image' : f.type.startsWith('video/') ? 'video' : null;
+    if (!type) continue;
+    items.push({url: URL.createObjectURL(f), type, name: f.name, remote:false, raw:null, file:f});
+  }
+  refreshCount();
+}
+function addUrls(text){
+  text.split(/\s+/).filter(Boolean).forEach(line=>{
+    let force = null;
+    if (/^video:/i.test(line)){ force='video'; line=line.slice(6); }
+    else if (/^image:/i.test(line)){ force='image'; line=line.slice(6); }
+    if (!/^https?:\/\//i.test(line)) return;
+    const url = normUrl(line);
+    items.push({url, type: force || guessType(url), name: nameOf(url), remote:true, raw:(force?force+':':'')+line});
+  });
+  refreshCount();
+}
+function refreshCount(){
+  const im = items.filter(i=>i.type==='image').length, vi = items.length - im;
+  const rem = items.filter(i=>i.remote).length;
+  $('count').textContent = items.length ? `${im} foto, ${vi} video siap diputar (${rem} dari link, ${items.length-rem} dari komputer)` : '';
+  $('start').disabled = !items.length;
+  $('btnMakeLink').disabled = !items.length;
+  $('btnExport').disabled = !items.length;
+  $('linkBox').style.display='none';
+}
+$('btnFiles').onclick = () => $('inFiles').click();
+$('btnFolder').onclick = () => $('inFolder').click();
+$('drop').onclick = () => $('inFiles').click();
+$('inFiles').onchange = e => { addFiles(e.target.files); e.target.value=''; };
+$('inFolder').onchange = e => { addFiles(e.target.files); e.target.value=''; };
+$('btnUrls').onclick = () => { addUrls($('urls').value); $('urls').value=''; };
+$('btnClear').onclick = () => { items.forEach(i=>{ if(!i.remote) URL.revokeObjectURL(i.url); }); items=[]; refreshCount(); };
+['dragover','dragenter'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('over')}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('over')}));
+$('drop').addEventListener('drop',e=>addFiles(e.dataTransfer.files));
+
+/* ---------- Link slideshow ---------- */
+function b64(bytes){ let s=''; for(let i=0;i<bytes.length;i++) s+=String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+function unb64(str){ str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='='; const s=atob(str); const a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return a; }
+async function pack(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream){
+    try{
+      const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+      return 'z' + b64(new Uint8Array(buf));
+    }catch(e){}
+  }
+  return 'p' + b64(raw);
+}
+async function unpack(str){
+  const kind = str[0], bytes = unb64(str.slice(1));
+  if (kind==='z'){
+    const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+    return JSON.parse(new TextDecoder().decode(buf));
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+async function makeLink(){
+  const remote = items.filter(i=>i.remote);
+  if (!remote.length){
+    $('linkOut').value = '';
+    $('linkBox').style.display='block';
+    $('linkWarn').textContent = '⚠ Tombol ini hanya untuk link online. Foto/video dari komputer tidak bisa dimasukkan ke link. Gunakan tombol oranye "📦 Unduh Slideshow Siap Tayang", lalu unggah file hasilnya ke hosting.';
+    return;
+  }
+  const payload = { i: remote.map(i=>i.raw), s: getSettings() };
+  const code = await pack(payload);
+  const base = location.href.split('#')[0];
+  const link = base + '#play=' + code;
+  $('linkOut').value = link;
+  $('linkBox').style.display='block';
+  const local = items.length - remote.length;
+  let warn = '';
+  if (local) warn += `⚠ ${local} file dari komputer tidak ikut di link (hanya link online yang bisa dibagikan). Pakai tombol "📦 Unduh Slideshow Siap Tayang" untuk menyertakannya. `;
+  if (location.protocol==='file:') warn += '⚠ File ini dibuka dari komputer, jadi link hanya berfungsi di komputer ini. Unggah slideshow.html ke hosting (Firebase Hosting, Netlify, GitHub Pages) agar link bisa dibuka dari mana saja.';
+  $('linkWarn').textContent = warn;
+}
+$('btnMakeLink').onclick = makeLink;
+$('btnCopy').onclick = async () => {
+  const inp = $('linkOut');
+  try{ await navigator.clipboard.writeText(inp.value); }catch(e){ inp.select(); document.execCommand('copy'); }
+  $('btnCopy').textContent='✅ Tersalin!'; setTimeout(()=>$('btnCopy').textContent='📋 Salin Link',1500);
+};
+$('btnOpen').onclick = () => { if($('linkOut').value) window.open($('linkOut').value,'_blank'); };
+
+/* ---------- Unduh slideshow siap tayang (media tertanam di file) ---------- */
+function readAsDataURL(file){
+  return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(file); });
+}
+async function exportHtml(){
+  const localSize = items.filter(i=>!i.remote).reduce((s,i)=>s+(i.file?i.file.size:0),0);
+  const mb = localSize/1048576;
+  if (mb > 80 && !confirm(`Total file dari komputer ${mb.toFixed(0)} MB. File hasil akan sangat besar dan bisa gagal dibuka/diunggah. Lanjutkan?`)) return;
+  const btn = $('btnExport'), msg = $('exportMsg');
+  btn.disabled = true;
+  try{
+    const entries = [];
+    let n = 0;
+    for (const it of items){
+      n++;
+      msg.textContent = `Memproses ${n} / ${items.length}: ${it.name}`;
+      if (it.remote) entries.push({url: it.url, type: it.type, name: it.name});
+      else entries.push({url: await readAsDataURL(it.file), type: it.type, name: it.name});
+    }
+    msg.textContent = 'Menyusun file...';
+    const clone = document.documentElement.cloneNode(true);
+    const sc = clone.querySelector('script');
+    const json = JSON.stringify({items: entries, settings: getSettings()}).replace(/</g,'\\u003c');
+    const re = new RegExp('/\\*PRESET_'+'START\\*/[\\s\\S]*?/\\*PRESET_'+'END\\*/');
+    sc.textContent = sc.textContent.replace(re, () => '/*PRESET_'+'START*/const PRESET = '+json+';/*PRESET_'+'END*/');
+    const html = '<!doctype html>\n' + clone.outerHTML;
+    const blob = new Blob([html], {type:'text/html'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'index.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 10000);
+    msg.textContent = `✅ Selesai: index.html (${(blob.size/1048576).toFixed(1)} MB). Unggah file ini ke hosting, lalu bagikan link-nya. File ini langsung memutar slideshow saat dibuka.`;
+  }catch(e){
+    msg.textContent = '❌ Gagal membuat file (kemungkinan file terlalu besar). Kurangi jumlah/ukuran video lalu coba lagi.';
+  }
+  btn.disabled = !items.length;
+}
+$('btnExport').onclick = exportHtml;
+
+/* ---------- Efek slide ---------- */
+const EFFECTS = {
+  fade:       {in:[{opacity:0},{opacity:1}], out:[{opacity:1},{opacity:0}]},
+  slideLeft:  {in:[{transform:'translateX(100%)'},{transform:'none'}], out:[{transform:'none'},{transform:'translateX(-100%)'}]},
+  slideRight: {in:[{transform:'translateX(-100%)'},{transform:'none'}], out:[{transform:'none'},{transform:'translateX(100%)'}]},
+  slideUp:    {in:[{transform:'translateY(100%)'},{transform:'none'}], out:[{transform:'none'},{transform:'translateY(-100%)'}]},
+  slideDown:  {in:[{transform:'translateY(-100%)'},{transform:'none'}], out:[{transform:'none'},{transform:'translateY(100%)'}]},
+  parallax:   {in:[{transform:'translateX(100%)'},{transform:'none'}], out:[{transform:'none',opacity:1,filter:'brightness(1)'},{transform:'translateX(-30%)',opacity:.6,filter:'brightness(.4)'}]},
+  zoomIn:     {in:[{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'none'}], out:[{opacity:1,transform:'none'},{opacity:0,transform:'scale(1.5)'}]},
+  zoomOut:    {in:[{opacity:0,transform:'scale(1.5)'},{opacity:1,transform:'none'}], out:[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.55)'}]},
+  flip:       {in:[{opacity:0,transform:'perspective(1400px) rotateY(90deg)'},{opacity:1,transform:'perspective(1400px) rotateY(0)'}],
+               out:[{opacity:1,transform:'perspective(1400px) rotateY(0)'},{opacity:0,transform:'perspective(1400px) rotateY(-90deg)'}]},
+  rotate:     {in:[{opacity:0,transform:'rotate(-25deg) scale(.4)'},{opacity:1,transform:'none'}], out:[{opacity:1,transform:'none'},{opacity:0,transform:'rotate(25deg) scale(1.6)'}]},
+  blur:       {in:[{opacity:0,filter:'blur(35px)'},{opacity:1,filter:'blur(0)'}], out:[{opacity:1,filter:'blur(0)'},{opacity:0,filter:'blur(35px)'}]},
+  wipe:       {in:[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}], out:[{opacity:1},{opacity:1}]},
+  circle:     {in:[{clipPath:'circle(0% at 50% 50%)'},{clipPath:'circle(75% at 50% 50%)'}], out:[{opacity:1},{opacity:1}]},
+  diagonal:   {in:[{clipPath:'polygon(0 0,0 0,0 0)'},{clipPath:'polygon(0 0,200% 0,0 200%)'}], out:[{opacity:1},{opacity:1}]}
+};
+const OPPOSITE = {slideLeft:'slideRight',slideRight:'slideLeft',slideUp:'slideDown',slideDown:'slideUp'};
+const FX_NAMES = Object.keys(EFFECTS);
+
+function pickEffect(dir){
+  let n = $('fx').value;
+  if (n==='random'){ do { n = FX_NAMES[Math.random()*FX_NAMES.length|0]; } while (n===lastFx && FX_NAMES.length>1); }
+  lastFx = n;
+  return (dir<0 && OPPOSITE[n]) ? OPPOSITE[n] : n;
+}
+
+/* ---------- Pemutar ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]} return a; }
+
+function start(opts={}){
+  order = items.map((_,i)=>i);
+  const mode = $('order').value;
+  if (mode==='shuffle') shuffle(order);
+  else if (mode==='name') order.sort((a,b)=>items[a].name.localeCompare(items[b].name,undefined,{numeric:true}));
+  pos = 0; paused = false; running = true;
+  $('setup').style.display='none';
+  $('stage').style.display='block';
+  $('bar').style.display='block';
+  $('hud').style.display='flex';
+  $('stage').className = 'fit-' + $('fit').value;
+  $('hPause').textContent='⏸';
+  if (!opts.noFs) goFullscreen();
+  show(pos, 1);
+  wake();
+}
+
+function makeLayer(it){
+  const w = document.createElement('div'); w.className='layer';
+  let media;
+  if (it.type==='image'){
+    if ($('fit').value==='contain'){ const bg = new Image(); bg.src = it.url; bg.className='bgblur'; w.append(bg); }
+    media = new Image(); media.src = it.url;
+    media.onerror = () => { if(running && !paused && w.isConnected && w===$('stage').lastElementChild){ clearTimeout(timer); timer=setTimeout(next,800); } };
+  } else {
+    media = document.createElement('video');
+    media.src = it.url; media.playsInline = true; media.muted = !$('sound').checked;
+  }
+  media.className='media';
+  w.append(media);
+  return {w, media};
+}
+
+function show(i, dir){
+  clearTimeout(timer); if (barAnim) barAnim.cancel();
+  const it = items[order[i]];
+  const stage = $('stage');
+  const old = [...stage.querySelectorAll('.layer')];
+  const {w, media} = makeLayer(it);
+  stage.append(w);
+
+  const durFx = $('spd').value*100;
+  const opts = {duration:durFx, easing:'cubic-bezier(.65,0,.35,1)', fill:'both'};
+
+  if (!old.length){
+    w.animate([{opacity:0},{opacity:1}],{duration:700,fill:'both'});
+  } else {
+    const fx = EFFECTS[pickEffect(dir)];
+    w.style.zIndex = 2;
+    w.animate(fx.in, opts);
+    old.forEach(o=>{
+      o.style.zIndex = 1;
+      const a = o.animate(fx.out, opts);
+      a.onfinish = () => { const v=o.querySelector('video'); if(v){v.pause(); v.removeAttribute('src'); v.load();} o.remove(); };
+    });
+  }
+
+  $('counter').textContent = `${i+1} / ${order.length}`;
+  const c = $('caption');
+  if ($('cap').checked){ c.style.display='block'; c.textContent = it.name; } else c.style.display='none';
+
+  if (it.type==='image'){
+    const ms = $('dur').value*1000;
+    if ($('kb').checked){
+      const s = 1.08 + Math.random()*0.1;
+      const tx = (Math.random()*6-3).toFixed(2), ty = (Math.random()*6-3).toFixed(2);
+      const zoomIn = Math.random()>.35;
+      media.animate(
+        zoomIn ? [{transform:'scale(1)'},{transform:`scale(${s}) translate(${tx}%,${ty}%)`}]
+               : [{transform:`scale(${s}) translate(${tx}%,${ty}%)`},{transform:'scale(1)'}],
+        {duration: ms + durFx, easing:'linear', fill:'both'});
+    }
+    barAnim = $('bar').animate([{width:'0%'},{width:'100%'}],{duration:ms,fill:'forwards',easing:'linear'});
+    remaining = ms; t0 = performance.now();
+    timer = setTimeout(next, ms);
+  } else {
+    media.onended = () => { if(!paused) next(); };
+    media.onerror = () => { if(!paused) timer = setTimeout(next, 800); };
+    media.ontimeupdate = () => { if(media.duration) $('bar').style.width = (media.currentTime/media.duration*100)+'%'; };
+    media.play().catch(()=>{ media.muted = true; media.play().catch(()=>{}); });
+  }
+  preload(i+1);
+}
+
+function preload(i){
+  if (i>=order.length){ if(!$('loop').checked) return; i=0; }
+  const it = items[order[i]];
+  if (it.type==='image'){ const im=new Image(); im.src=it.url; }
+}
+
+function next(){
+  paused = false; $('hPause').textContent='⏸';
+  if (pos+1 >= order.length){
+    if ($('loop').checked){ if ($('order').value==='shuffle') shuffle(order); pos = 0; }
+    else { stop(); return; }
+  } else pos++;
+  show(pos, 1);
+}
+function prev(){
+  paused = false; $('hPause').textContent='⏸';
+  pos = (pos-1+order.length)%order.length;
+  show(pos, -1);
+}
+
+function togglePause(){
+  paused = !paused;
+  $('hPause').textContent = paused ? '▶' : '⏸';
+  const stage = $('stage');
+  const v = stage.querySelector('.layer:last-child video');
+  if (paused){
+    clearTimeout(timer);
+    remaining -= performance.now() - t0;
+    if (barAnim) barAnim.pause();
+    stage.getAnimations({subtree:true}).forEach(a=>a.pause());
+    if (v) v.pause();
+    toast('⏸ Jeda');
+  } else {
+    stage.getAnimations({subtree:true}).forEach(a=>a.play());
+    if (barAnim) barAnim.play();
+    if (v) v.play();
+    else { t0 = performance.now(); timer = setTimeout(next, Math.max(remaining,50)); }
+    toast('▶ Lanjut');
+  }
+}
+
+function stop(){
+  running = false;
+  clearTimeout(timer); if (barAnim) barAnim.cancel();
+  $('stage').innerHTML='';
+  ['stage','bar','hud','caption'].forEach(id=>$(id).style.display='none');
+  $('setup').style.display='flex';
+  document.body.classList.remove('idle');
+  if (document.fullscreenElement) document.exitFullscreen();
+}
+
+function goFullscreen(){
+  const d = document.documentElement;
+  if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(()=>{});
+}
+function toggleFullscreen(){ document.fullscreenElement ? document.exitFullscreen() : goFullscreen(); }
+
+function toast(t){
+  const e=$('toast'); e.textContent=t; e.style.display='block';
+  clearTimeout(e._t); e._t=setTimeout(()=>e.style.display='none',1200);
+}
+function cycleEffect(){
+  const sel=$('fx'); sel.selectedIndex=(sel.selectedIndex+1)%sel.options.length;
+  if (!document.body.classList.contains('playmode')) saveSettings();
+  toast('Efek: '+sel.options[sel.selectedIndex].text);
+}
+function wake(){
+  document.body.classList.remove('idle');
+  clearTimeout(idleT);
+  idleT = setTimeout(()=>{ if(running) document.body.classList.add('idle'); },2500);
+}
+
+$('start').onclick = () => start();
+$('hPrev').onclick = prev;
+$('hNext').onclick = next;
+$('hPause').onclick = togglePause;
+$('hFull').onclick = toggleFullscreen;
+$('hExit').onclick = stop;
+document.addEventListener('mousemove', wake);
+document.addEventListener('keydown', e=>{
+  if(!running) return;
+  wake();
+  if (e.key===' '){ e.preventDefault(); togglePause(); }
+  else if (e.key==='ArrowRight') next();
+  else if (e.key==='ArrowLeft') prev();
+  else if (e.key==='f'||e.key==='F') toggleFullscreen();
+  else if (e.key==='e'||e.key==='E') cycleEffect();
+  else if (e.key==='Escape' && !document.fullscreenElement && !document.body.classList.contains('playmode')) stop();
+});
+
+/* ---------- Mode tayang otomatis (dari link) ---------- */
+async function autoPlay(){
+  let data = null;
+  const h = location.hash;
+  try{
+    if (h.startsWith('#play=')){
+      const d = await unpack(h.slice(6));
+      data = { items: d.i || [], settings: d.s || {} };
+    } else if (h === '#play' || (PRESET.items.length && !h)){
+      data = { items: PRESET.items, settings: PRESET.settings };
+    }
+  }catch(e){ toast('Link slideshow tidak valid'); return; }
+  if (!data || !data.items.length) return;
+
+  document.body.classList.add('playmode');
+  applySettings(data.settings || {});
+  items = [];
+  data.items.forEach(e=>{
+    if (typeof e === 'string') addUrls(e);
+    else if (e && e.url) items.push({url:e.url, type:e.type||guessType(e.url), name:e.name||nameOf(e.url), remote:true, raw:null});
+  });
+  if (!items.length) return;
+  start({noFs:true});
+  toast('Klik layar untuk layar penuh');
+  const once = () => {
+    goFullscreen();
+    if ($('sound').checked) document.querySelectorAll('video').forEach(v=>{ v.muted=false; });
+  };
+  document.addEventListener('click', once, {once:true});
+  document.addEventListener('keydown', once, {once:true});
+}
+autoPlay();
+</script>
+</body>
+</html>
